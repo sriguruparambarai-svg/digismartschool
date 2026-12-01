@@ -1287,6 +1287,18 @@ module.exports = async function handler(req, res) {
       return res.json({ success: true, url: 'https://erp.digismartschool.com/teachbot-login.html#pass=' + payload + '.' + sig });
     }
 
+    // ── DIGISMART GROW (Dec 2026) ── same pass as erp_pass (Grow lives in the ERP system);
+    // "&app=grow" only tells ERP's teachbot-login.html to send the sign-in on to grow.digismartschool.com.
+    if (action === 'grow_pass') {
+      const key = process.env.TEACHBOT_LINK_KEY || '';
+      if (!key) return res.json({ error: 'TEACHBOT_LINK_KEY is not set in TeachBot\'s Vercel settings.' });
+      const erpId = await erpSchoolOf(school);
+      if (!erpId) return res.json({ error: 'This school is not linked to DigiSmart Grow.', no_grow: true });
+      const payload = Buffer.from(JSON.stringify({ erp: erpId, exp: Date.now() + 120000, n: crypto.randomBytes(9).toString('hex') })).toString('base64url');
+      const sig = crypto.createHmac('sha256', key).update('tb-login.' + payload).digest('base64url');
+      return res.json({ success: true, url: 'https://erp.digismartschool.com/teachbot-login.html#pass=' + payload + '.' + sig + '&app=grow' });
+    }
+
     // ── ONE LOGIN FOR GLOBAL LANGUAGE MASTER (Nov 2026) ──
     // Same idea as erp_pass: a 2-minute pass naming only the school's GLM code, signed with GLM_LINK_KEY
     // (the same value in TeachBot's and GLM's Vercel settings). GLM's /api/auth (teachbot_pass) checks it.
