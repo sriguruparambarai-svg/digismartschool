@@ -6,7 +6,7 @@ const https = require('https');
 module.exports.config = { api: { bodyParser: { sizeLimit: '4mb' } } };
 
 const ANTHROPIC_HOST = 'api.anthropic.com';
-const MODEL = 'claude-sonnet-4-5'; // current valid model
+const MODEL = 'claude-sonnet-5-5'; // Sonnet 4.5 retired 30-11-2026
 
 // ── Guards ──────────────────────────────────────────────────────────────
 // This endpoint spends real money on every call, so it only answers our own
@@ -23,7 +23,7 @@ const ALLOWED_HOSTS = [
 ];
 
 // Only these models may be used, whatever the caller asks for.
-const ALLOWED_MODELS = ['claude-sonnet-4-5', 'claude-sonnet-5-5'];  // 5.5: picture questions in Maths Class
+const ALLOWED_MODELS = ['claude-sonnet-5-5'];  // old names (4.5, 4) are moved to MODEL automatically  // 5.5: picture questions in Maths Class
 
 const MAX_TOKENS_CAP = 16000;  // a full chapter plan is the long one; the rest ask for far less
 const MAX_MESSAGES   = 40;     // a normal conversation never comes near this
