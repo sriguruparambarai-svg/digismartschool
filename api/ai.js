@@ -105,11 +105,18 @@ function callAnthropic(body) {
     var model = ALLOWED_MODELS.indexOf(wanted) !== -1 ? wanted : MODEL;
     var tokens = parseInt(body.max_tokens, 10);
     if (!tokens || tokens < 1) tokens = 1024;
+    // Sonnet 5.5 counts about 30% more tokens for the same text, so give
+    // every answer the same room it had on 4.5.
+    tokens = Math.ceil(tokens * 1.4);
     if (tokens > MAX_TOKENS_CAP) tokens = MAX_TOKENS_CAP;
 
     var payload = JSON.stringify({
       model: model,
       max_tokens: tokens,
+      // Sonnet 5.5 "thinks" first by default, which used up the whole answer
+      // space on short calls (Tamil came back empty). Off = how 4.5 behaved.
+      thinking: { type: 'between_tools' },
+      output_config: { effort: 'medium' },
       system: body.system || '',
       messages: body.messages || []
     });
